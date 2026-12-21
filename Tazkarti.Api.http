@@ -1,0 +1,151 @@
+@Tazkarti.Api_HostAddress = http://localhost:5051
+@accessToken = replace-with-token-from-login
+@adminAccessToken = replace-with-admin-token
+
+### Browse active events
+GET {{Tazkarti.Api_HostAddress}}/api/events?offset=0&limit=11
+Accept: application/json
+
+### Register a client account
+POST {{Tazkarti.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+	"displayName": "Test Client",
+	"email": "client@example.com",
+	"password": "ReplaceWithAStrongPassword1"
+}
+
+### Log in
+POST {{Tazkarti.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+	"email": "client@example.com",
+	"password": "ReplaceWithAStrongPassword1"
+}
+
+### Get the current account (paste the accessToken from the login response above)
+GET {{Tazkarti.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Read active-event seat availability
+GET {{Tazkarti.Api_HostAddress}}/api/events/1/seats
+Accept: application/json
+
+### List my bookings (requires a Client token)
+GET {{Tazkarti.Api_HostAddress}}/api/bookings?offset=0&limit=10
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Pay for and reserve one seat (demo card payment; use an available seat ID from the seat-map response)
+POST {{Tazkarti.Api_HostAddress}}/api/bookings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+	"eventId": 1,
+	"seatIds": [1],
+	"payment": {
+		"method": "Card",
+		"cardholderName": "Test Client",
+		"cardNumber": "4242424242424242",
+		"expiryMonth": 12,
+		"expiryYear": 2029,
+		"cvv": "123"
+	}
+}
+
+### Pay with a demo mobile wallet
+POST {{Tazkarti.Api_HostAddress}}/api/bookings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+	"eventId": 1,
+	"seatIds": [2],
+	"payment": {
+		"method": "MobileWallet",
+		"walletNumber": "01012345678"
+	}
+}
+
+### Declined demo payment (returns 402)
+POST {{Tazkarti.Api_HostAddress}}/api/bookings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+	"eventId": 1,
+	"seatIds": [3],
+	"payment": {
+		"method": "Card",
+		"cardholderName": "Test Client",
+		"cardNumber": "4000000000000002",
+		"expiryMonth": 12,
+		"expiryYear": 2029,
+		"cvv": "123"
+	}
+}
+
+### Get one of my bookings
+GET {{Tazkarti.Api_HostAddress}}/api/bookings/replace-with-booking-id
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Cancel one of my bookings
+DELETE {{Tazkarti.Api_HostAddress}}/api/bookings/replace-with-booking-id
+Authorization: Bearer {{accessToken}}
+
+### Admin overview
+GET {{Tazkarti.Api_HostAddress}}/api/admin/summary
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Admin: sales and revenue report
+GET {{Tazkarti.Api_HostAddress}}/api/admin/sales
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Admin: list events
+GET {{Tazkarti.Api_HostAddress}}/api/admin/events?offset=0&limit=50
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json
+
+### Admin: create event and generate its seat map
+POST {{Tazkarti.Api_HostAddress}}/api/admin/events
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+	"title": "Summer Live",
+	"description": "An outdoor live music event.",
+	"location": "Cairo",
+	"eventDate": "2027-07-18T19:00:00+02:00",
+	"ticketPrice": 350,
+	"rowCount": 8,
+	"seatsPerRow": 12
+}
+
+### Admin: edit an event
+PUT {{Tazkarti.Api_HostAddress}}/api/admin/events/replace-with-event-id
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+	"title": "Summer Live — Updated",
+	"description": "Updated event information.",
+	"location": "Cairo",
+	"eventDate": "2027-07-18T19:30:00+02:00",
+	"ticketPrice": 375
+}
+
+### Admin: deactivate an event
+PATCH {{Tazkarti.Api_HostAddress}}/api/admin/events/replace-with-event-id/deactivate
+Authorization: Bearer {{adminAccessToken}}
+
+### Admin: review all bookings
+GET {{Tazkarti.Api_HostAddress}}/api/admin/bookings?offset=0&limit=50
+Authorization: Bearer {{adminAccessToken}}
+Accept: application/json

@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# IDE state
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local secrets and settings
+appsettings.Development.json
+secrets.json
+
+# Test and coverage output
+TestResults/
+coverage/
