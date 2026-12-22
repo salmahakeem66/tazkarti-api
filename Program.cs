@@ -57,7 +57,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("Client", policy => policy.RequireRole(RoleNames.Client))
+    // Admins manage the system; they never book seats, even if their account also holds the Client role.
+    .AddPolicy("Client", policy => policy
+        .RequireRole(RoleNames.Client)
+        .RequireAssertion(context => !context.User.IsInRole(RoleNames.Admin)))
     .AddPolicy("Admin", policy => policy.RequireRole(RoleNames.Admin));
 
 // Add services to the container.
@@ -85,6 +88,8 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -148,6 +153,17 @@ using (var scope = app.Services.CreateScope())
                     $"Could not assign the Admin role: {string.Join(", ", roleResult.Errors.Select(error => error.Code))}");
             }
         }
+
+        // An Admin account must not also be a Client (e.g. if the email was first registered publicly).
+        if (await userManager.IsInRoleAsync(adminUser, RoleNames.Client))
+        {
+            var removeResult = await userManager.RemoveFromRoleAsync(adminUser, RoleNames.Client);
+            if (!removeResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Could not remove the Client role from the Admin account: {string.Join(", ", removeResult.Errors.Select(error => error.Code))}");
+            }
+        }
     }
 
     // Sample events: always in Development; in a hosted demo when SampleData:Seed=true.
@@ -161,5 +177,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapFallbackToFile("index.html");
 
 app.Run();

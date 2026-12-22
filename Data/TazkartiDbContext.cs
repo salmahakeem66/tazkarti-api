@@ -79,6 +79,14 @@ public class TazkartiDbContext : IdentityDbContext<AppUser, IdentityRole, string
             .HasIndex(bs => new { bs.BookingId, bs.SeatId })
             .IsUnique();
 
+        // Event times are stored in UTC. SQL Server's datetime2 doesn't keep that, so mark values
+        // as UTC when they are read; the API then sends them with a "Z" and browsers show local time.
+        modelBuilder.Entity<Event>()
+            .Property(eventItem => eventItem.EventDate)
+            .HasConversion(
+                value => value.Kind == DateTimeKind.Utc ? value : DateTime.SpecifyKind(value, DateTimeKind.Utc),
+                value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
         modelBuilder.Entity<Payment>()
             .HasOne(payment => payment.Booking)
             .WithOne(booking => booking.Payment)

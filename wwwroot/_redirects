@@ -1,0 +1,3 @@
+# Netlify routing. Replace the API address below with your Azure API URL (no trailing slash).
+/api/*  https://YOUR-API-ADDRESS.azurewebsites.net/api/:splat  200
+/*      /index.html  200
