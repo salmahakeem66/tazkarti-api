@@ -1,6 +1,11 @@
 # Build output
 bin/
 obj/
+publish/
+*.zip
+
+# Built website copied in for single-site hosting (the source lives in the tazkarti-web repo)
+wwwroot/
 
 # IDE state
 .vs/
